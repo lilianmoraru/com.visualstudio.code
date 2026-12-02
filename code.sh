@@ -70,6 +70,12 @@ if [ ! -e /etc/shells ] && [ -e /var/run/host/etc/shells ]; then
   ln -s /var/run/host/etc/shells /etc/shells
 fi
 
+# Issue #387: IPython uses $XDG_CONFIG_HOME/ipython only if it exists (ipython/ipython#13224);
+# skip when ~/.ipython exists, since IPython prefers it and warns about the XDG dir.
+if [ ! -e "$HOME/.ipython" ]; then
+  mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/ipython"
+fi
+
 exec env ELECTRON_RUN_AS_NODE=1 PATH="${PATH}:${XDG_DATA_HOME}/node_modules/bin" \
   /app/bin/zypak-wrapper.sh /app/extra/vscode/code /app/extra/vscode/resources/app/out/cli.js \
   --extensions-dir=${XDG_DATA_HOME}/vscode/extensions \
